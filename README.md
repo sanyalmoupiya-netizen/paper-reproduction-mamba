@@ -1,31 +1,51 @@
 # Mamba: Linear-Time Sequence Modeling with Selective State Spaces
 
-An educational selective state-space reference inspired by Gu and Dao (2023).
+An educational PyTorch reference for selective state-space recurrences and a Mamba-inspired block.
 
 **Paper:** Gu and Dao, *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*.  
-**Paper:** https://arxiv.org/abs/2312.00752
+https://arxiv.org/abs/2312.00752
 
 ## Research question
-Can input-dependent state-space dynamics model long sequences with linear scaling in sequence length?
+Can input-dependent state-space dynamics selectively propagate useful information through long sequences while enabling hardware-efficient linear-time sequence processing?
+
+## Mathematics
+A continuous state-space model is:
+`dh/dt=Ah+Bu, \quad y=Ch+Du`.
+Under zero-order-hold discretization:
+`A_bar=exp(Delta A)` and `B_bar=A^{-1}(exp(Delta A)-I)B`.
+The discrete recurrence is:
+`h_t=A_bar,t h_{t-1}+B_bar,t x_t; y_t=C_t h_t+D x_t`.
+Mamba makes Delta, B and C input-dependent. Its selective scan uses an associative composition of affine state updates to parallelize the recurrence.
+
+## Implementation
+- `SelectiveSSM`: transparent diagonal selective recurrence with input-dependent Delta/B/C and exact diagonal zero-order-hold input discretization.
+- `MambaBlock`: adds input projection, causal depthwise convolution, SiLU activation, gating and output projection.
 
 ## Repository status
-- [x] Minimal selective state-space recurrence
-- [ ] Add causal depthwise convolution and full Mamba block
-- [ ] Add language-modeling dataset and training loop
-- [ ] Compare with a parameter-matched Transformer
-- [ ] Sequence-length scaling and quality report
+- [x] Educational selective diagonal SSM
+- [x] Mamba-inspired block with causal depthwise convolution
+- [x] Shape, gradient and invalid-dimension tests
+- [ ] Parallel associative selective scan
+- [ ] Full reference architecture and pretrained/training experiment
+- [ ] Transformer baseline and sequence-length scaling study
+- [ ] Reproduction report
 
-## Setup
+## Setup and tests
 ```bash
 python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+python -m pytest -q
 ```
 
-## Core implementation
-`src/selective_ssm.py` demonstrates an input-dependent diagonal state-space recurrence. It is deliberately small and readable. It is not the complete optimized Mamba architecture: the original also includes a causal convolution, gating, projections and an efficient selective scan.
+## Reproduce correctness checks
+The tests verify output shape, gradient propagation to the input and state-transition parameters, empty-sequence handling, Mamba-inspired block shape and invalid constructor dimensions.
 
-## Reproduction protocol
-Build the full block before claiming paper reproduction. Compare a parameter-matched Transformer and selective SSM on the same dataset, tokenizer, token budget and evaluation split. Measure validation loss, throughput, memory and performance as sequence length increases.
+## Next experimental protocol
+Implement and validate an associative selective scan, then train a parameter-matched Mamba and Transformer on the same tokenized dataset, with identical token budgets, optimizer policy and evaluation split. Measure validation perplexity, throughput, peak memory and scaling over increasing sequence lengths.
+
+The current implementation uses a sequential Python scan for readability. It is not the fused parallel selective-scan kernel and is not a complete reproduction of the original Mamba model or reported results.
 
 ## Citation
 Gu and Dao (2023). https://arxiv.org/abs/2312.00752
