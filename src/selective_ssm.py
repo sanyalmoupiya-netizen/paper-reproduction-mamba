@@ -31,6 +31,8 @@ class SelectiveSSM(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.ndim != 3 or x.shape[-1] != self.d_model:
             raise ValueError(f"x must have shape [B, L, {self.d_model}]")
+        if x.shape[1] == 0:
+            return x.new_empty(x.shape[0], 0, self.d_model)
         content, gate = self.input_projection(x).chunk(2, dim=-1)
         delta = F.softplus(self.delta_projection(content))
         B_t = self.B_projection(content)
@@ -84,6 +86,8 @@ class MambaBlock(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.ndim != 3 or x.shape[-1] != self.d_model:
             raise ValueError(f"x must have shape [B, L, {self.d_model}]")
+        if x.shape[1] == 0:
+            return x.new_empty(x.shape[0], 0, self.d_model)
         content, gate = self.in_proj(x).chunk(2, dim=-1)
         # Conv1d uses [B, channels, length]; crop right padding for causality.
         content = self.conv1d(content.transpose(1, 2))[..., :x.shape[1]]
