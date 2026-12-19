@@ -50,7 +50,7 @@ This composition is associative. Therefore, prefix states can be computed with a
 
 ## Repository structure
 
-\`\`\`text
+```text
 .
 ├── src/
 │   ├── selective_ssm.py       # Selective SSM and Mamba-inspired block
@@ -60,7 +60,7 @@ This composition is associative. Therefore, prefix states can be computed with a
 ├── .github/workflows/tests.yml
 ├── requirements.txt
 └── README.md
-\`\`\`
+```
 
 ## Implemented
 
@@ -77,7 +77,7 @@ This composition is associative. Therefore, prefix states can be computed with a
 
 Python 3.10+ is recommended.
 
-\`\`\`bash
+```bash
 python -m venv .venv
 
 # Windows PowerShell
@@ -88,19 +88,19 @@ source .venv/bin/activate
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-\`\`\`
+```
 
 ## Run tests
 
-\`\`\`bash
+```bash
 python -m pytest -q
-\`\`\`
+```
 
 The tests compare sequential and associative scans in float64, including their gradients, and verify that both scan backends produce matching SelectiveSSM outputs when initialized with identical weights.
 
 ## Minimal usage
 
-\`\`\`python
+```python
 import torch
 from src.selective_ssm import MambaBlock
 
@@ -109,9 +109,9 @@ model = MambaBlock(d_model=64, d_state=16, d_conv=4, expand=2,
 x = torch.randn(2, 128, 64)  # [batch, sequence, features]
 y = model(x)
 print(y.shape)  # torch.Size([2, 128, 64])
-\`\`\`
+```
 
-Use \`scan_backend="sequential"\` as a transparent reference for correctness checks.
+Use `scan_backend="sequential"` as a transparent reference for correctness checks.
 
 ## Complexity and limitations
 
