@@ -1,0 +1,43 @@
+{
+  "experiment": "Mamba educational selective scan validation",
+  "seed": 42,
+  "python": "3.13.18",
+  "pytorch": "2.14.1+cu130",
+  "device": "cuda",
+  "gpu_name": "Tesla T4",
+  "dtype_for_parity": "float64",
+  "scan_shape": [
+    2,
+    37,
+    8,
+    4
+  ],
+  "scan_max_abs_error": 1.7763568394002505e-15,
+  "gradient_max_abs_errors": [
+    2.0816681711721685e-17,
+    6.938893903907228e-18
+  ],
+  "selective_ssm_max_abs_error": 5.960464477539063e-8,
+  "mamba_block_causality_max_abs_error": 0,
+  "benchmarks": [
+    {
+      "sequence_length": 64,
+      "sequential_median_ms": 2.115638000020681,
+      "associative_median_ms": 0.5842779999625236,
+      "associative_over_sequential": 0.27617106516181505
+    },
+    {
+      "sequence_length": 128,
+      "sequential_median_ms": 3.9965189999975337,
+      "associative_median_ms": 0.598488000036923,
+      "associative_over_sequential": 0.1497523219675153
+    },
+    {
+      "sequence_length": 256,
+      "sequential_median_ms": 7.75977400002148,
+      "associative_median_ms": 0.688914000022578,
+      "associative_over_sequential": 0.08878016293008932
+    }
+  ],
+  "scope_note": "Pure-PyTorch reference benchmark; not the fused CUDA/Triton Mamba kernel."
+}
