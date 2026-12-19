@@ -31,7 +31,7 @@ def selective_scan_sequential(
 def selective_scan_associative(
     transition: torch.Tensor, input_term: torch.Tensor
 ) -> torch.Tensor:
-    """Compute the same recurrence using a work-efficient associative prefix scan.
+    """Compute the same recurrence using an associative prefix scan reference.
 
     Affine updates (a, b): h -> a*h+b compose associatively:
       (a2, b2) o (a1, b1) = (a2*a1, a2*b1+b2).
