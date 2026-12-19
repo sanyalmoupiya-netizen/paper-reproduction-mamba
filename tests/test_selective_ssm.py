@@ -48,10 +48,17 @@ def test_empty_sequence_preserves_shape():
     assert model(x).shape == x.shape
 
 
-def test_mamba_block_shape():
-    model = MambaBlock(d_model=8, d_state=4, d_conv=3)
-    x = torch.randn(1, 6, 8)
-    assert model(x).shape == x.shape
+def test_mamba_block_shape_and_causality():
+    torch.manual_seed(13)
+    model = MambaBlock(d_model=8, d_state=4, d_conv=3).eval()
+    x = torch.randn(1, 8, 8)
+    changed_future = x.clone()
+    changed_future[:, 5:] += 10.0
+    original_output = model(x)
+    changed_output = model(changed_future)
+    assert original_output.shape == x.shape
+    # A causal block must not let tokens at positions >= 5 affect earlier outputs.
+    torch.testing.assert_close(original_output[:, :5], changed_output[:, :5])
 
 
 @pytest.mark.parametrize("d_model,d_state", [(0, 4), (8, 0)])
