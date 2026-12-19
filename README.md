@@ -130,6 +130,19 @@ The block here is deliberately educational. A full reproduction would additional
 
 Gu, A. and Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. [arXiv:2312.00752](https://arxiv.org/abs/2312.00752).
 
+
+## Colab validation results
+
+The Colab experiment was run with seed 42 on an NVIDIA Tesla T4 using Python 3.13.18 and PyTorch 2.14.1+cu130. The sequential and associative scans agreed to a maximum absolute error of **1.78e-15** in float64; the maximum absolute gradient errors were **2.08e-17** and **6.94e-18**. The SelectiveSSM output difference was **5.96e-08**, and the tested MambaBlock causality-prefix difference was **0.0**.
+
+| Sequence length | Sequential (ms) | Associative (ms) | Sequential / associative |
+|---:|---:|---:|---:|
+| 64 | 2.116 | 0.584 | 3.62x |
+| 128 | 3.997 | 0.598 | 6.68x |
+| 256 | 7.760 | 0.689 | 11.26x |
+
+These are median scan-only timings from a small five-repeat microbenchmark on one Colab T4 runtime. They are not paper-level results and should not be generalized. The associative implementation is a pure-PyTorch Hillis-Steele-style reference with O(L log L) work, not the fused CUDA/Triton kernel used by Mamba. See [the detailed experiment report](docs/EXPERIMENT_REPORT.md) and [raw JSON results](results/mamba_colab_results.json).
+
 ## Run the Colab experiments
 
 Open the [Mamba Selective Scan Experiments notebook in Google Colab](https://colab.research.google.com/github/sanyalmoupiya-netizen/paper-reproduction-mamba/blob/main/notebooks/Mamba_Selective_Scan_Experiments.ipynb) to run numerical parity checks, gradient checks, causality validation, and scan-latency microbenchmarks. The notebook can save the resulting JSON directly to `results/mamba_colab_results.json` using a GitHub token, or you can download and commit it manually.
