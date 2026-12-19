@@ -129,3 +129,7 @@ The block here is deliberately educational. A full reproduction would additional
 ## Reference
 
 Gu, A. and Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. [arXiv:2312.00752](https://arxiv.org/abs/2312.00752).
+
+## Run the Colab experiments
+
+Open the [Mamba Selective Scan Experiments notebook in Google Colab](https://colab.research.google.com/github/sanyalmoupiya-netizen/paper-reproduction-mamba/blob/main/notebooks/Mamba_Selective_Scan_Experiments.ipynb) to run numerical parity checks, gradient checks, causality validation, and scan-latency microbenchmarks. The notebook can save the resulting JSON directly to `results/mamba_colab_results.json` using a GitHub token, or you can download and commit it manually.
